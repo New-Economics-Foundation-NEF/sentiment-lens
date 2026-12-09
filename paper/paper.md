@@ -1,5 +1,5 @@
 ---
-title: 'sentiment-lens: validated LLM labelling and error-corrected prevalence for social media comments'
+title: 'sentiment-lens: A Python package for validated LLM measurement of social sentiment and perceptions'
 tags:
   - Python
   - large language models
