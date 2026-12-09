@@ -10,7 +10,7 @@ tags:
 authors:
   # TODO: agree author order and the full author list with Jamie Titus-Glover before submission.
   - name: Vahid Ahmadi
-    # orcid: optional; add if available (JOSS shows an ORCID badge)
+    orcid: 0009-0004-1093-6272
     corresponding: true
     affiliation: 1
   - name: Jamie Titus-Glover
