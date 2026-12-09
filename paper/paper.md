@@ -10,11 +10,11 @@ tags:
 authors:
   # TODO: agree author order and the full author list with Jamie Titus-Glover before submission.
   - name: Vahid Ahmadi
-    orcid: 0000-0000-0000-0000  # TODO: add ORCID
+    # orcid: optional; add if available (JOSS shows an ORCID badge)
     corresponding: true
     affiliation: 1
   - name: Jamie Titus-Glover
-    orcid: 0000-0000-0000-0000  # TODO: add ORCID
+    # orcid: optional; add if available (JOSS shows an ORCID badge)
     affiliation: 2
 affiliations:
   - name: PolicyEngine, United Kingdom
