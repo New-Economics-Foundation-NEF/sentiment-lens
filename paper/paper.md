@@ -27,10 +27,10 @@ bibliography: paper.bib
 
 # Summary
 
-Researchers increasingly ask large language models (LLMs) to label text: is this comment about
-the economy, and is it for or against something? Those labels are then counted, and the counts
-become findings. But a model's labels are measurements with errors, and a share computed from
-them is biased whenever the model misses some true cases and wrongly tags others.
+Large language models (LLMs) are now widely used to label text by topic and stance, and the
+counts of those labels are reported as findings about public opinion. A model's labels are
+measurements with errors, however, and a share computed from them is biased whenever the model
+misses some true cases and wrongly tags others.
 
 `sentiment-lens` is a Python package and command-line toolkit that takes social media comments
 from collection to a reported share with an honest interval. It collects YouTube comments,
