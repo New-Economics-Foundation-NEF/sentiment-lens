@@ -29,35 +29,31 @@ bibliography: paper.bib
 
 Large language models (LLMs) are now widely used to label text by topic and stance (whether a
 comment is for or against something), and the counts of those labels are reported as findings
-about public opinion. But a model's labels contain mistakes: it misses some comments that belong
-in a category and wrongly tags others. A share counted from those labels is therefore off, by an
-amount nobody knows until it is measured.
+about public opinion. But a model misses some comments that belong in a
+category and wrongly tags others, so a share counted from its labels is off by an unknown amount.
 
 `sentiment-lens` is a Python package and command-line toolkit that takes social media comments
 from collection to a reported share with an honest interval (\autoref{fig:pipeline}). It
 collects YouTube and Reddit comments and labels each one with a topic (here, the "harm domain" a
 comment engages) and a stance, using a cloud LLM, a local open-weight model or a keyword list. It
 then scores those labels against comments coded by people (the gold set), corrects the headline
-shares for the model's measured errors, and exports the results. Every labelling run writes a
-record of how the labels were produced, so two runs can be compared and a published figure can be
-traced back to its prompt, model and settings. The package was built for the New Economics
+shares for the model's measured errors, and exports the results. The package was built for the New Economics
 Foundation's study of online discussion of extreme wealth [@nef2026perceptions;
 @nef2026methodology].
 
 ![The `sentiment-lens` pipeline. Comments are collected and frozen, labelled by a model, and
 scored against a hand-coded gold sample; the measured errors are then used to correct the share
-in the full corpus. Each stage is a command-line tool.\label{fig:pipeline}](pipeline.png){ width=100% }
+in the full corpus. Each stage is a command-line tool.\label{fig:pipeline}](pipeline.png){ width=92% }
 
 # Statement of need
 
 LLMs now match or beat crowd workers on many annotation tasks [@gilardi2023chatgpt;
-@tornberg2023chatgpt], and computational social scientists use them widely [@ziems2024can].
-The step that is easy to skip is the one between "the model labelled these comments" and "this
-share of comments takes this view". Three problems sit in that gap:
+@tornberg2023chatgpt] and are widely used in computational social science [@ziems2024can]. Three
+problems sit between "the model labelled these comments" and "this share of comments takes this
+view":
 
-1. **Labels are not results until they are validated.** A model can give the same answer every
-   time and still be wrong. Accuracy has to be measured against people, on comments drawn from
-   the same corpus.
+1. **Labels are not results until they are validated.** A model can be consistent and still wrong;
+   accuracy has to be measured against people, on comments from the same corpus.
 2. **Shares inherit the model's errors.** If a model has 80% recall and a 10% false positive
    rate for a category, the share it reports is not the true share. The bias can be corrected
    [@rogan1978estimating; @angelopoulos2023prediction], but only if the error rates are measured
@@ -67,10 +63,9 @@ share of comments takes this view". Three problems sit in that gap:
    reproduced or compared.
 
 `sentiment-lens` is for researchers, including those in policy organisations and think tanks,
-who need to report the prevalence of views or topics in a large body of online comments. It is
-designed for users who are comfortable with the command line and CSV files. Running the pipeline
-needs no Python programming; changing the coding frame currently means editing one Python module
-and one YAML file.
+who need to report the prevalence of views or topics in a large body of online comments. Running
+the pipeline needs the command line but no Python programming; changing the coding frame currently
+means editing one Python module and one YAML file.
 
 # State of the field
 
@@ -81,28 +76,24 @@ a stance label toward a fixed set of targets. Topic models such as BERTopic
 exploration but not a taxonomy that has to be checked against human coders. None of these
 measures the error of a corpus-level share or corrects for it.
 
-Other packages handle the statistical step on its own (\autoref{tab:compare}). ReadMe estimates
-category proportions directly from a hand-coded sample [@hopkins2010method]. QuaPy collects
-quantification methods, including adjusted classify-and-count, which is the Rogan-Gladen
-correction [@moreo2021quapy]. `ppi_py` implements prediction-powered inference
-[@angelopoulos2023prediction; @angelopoulos2023ppiplusplus], and the `dsl` R package implements
-design-based supervised learning for social-science uses of LLM labels [@egami2023using]. Each
-expects the user to arrive with labels and a gold set already built.
+Other packages handle the statistical step on its own (\autoref{tab:compare}). `ppi_py`
+implements prediction-powered inference [@angelopoulos2023prediction;
+@angelopoulos2023ppiplusplus], and the `dsl` R package implements design-based supervised learning
+for social-science uses of LLM labels [@egami2023using]. ReadMe [@hopkins2010method] and QuaPy
+[@moreo2021quapy] estimate category proportions from hand-coded or labelled data. Each expects
+labels and a gold set to be built elsewhere.
 
-: Comparison of `sentiment-lens` with related tools. "Corrects shares" means the tool turns
-model labels and a gold set into a bias-corrected prevalence estimate with an
+: Comparison of `sentiment-lens` with widely used related tools. "Corrects shares" means
+turning model labels and a gold set into a bias-corrected prevalence estimate with an
 interval.\label{tab:compare}
 
-| Tool | Language | Labels text | Gold-set validation | Corrects shares | Records each run |
+| | VADER | BERTopic | `ppi_py` | `dsl` | `sentiment-lens` |
 |---|---|---|---|---|---|
-| VADER | Python | Lexicon | No | No | No |
-| TweetNLP | Python | Fine-tuned models | No | No | No |
-| BERTopic | Python | Topic discovery | No | No | No |
-| ReadMe | R | No | Uses hand-coded sample | Yes | No |
-| QuaPy | Python | Own classifiers | Uses labelled data | Yes | No |
-| `ppi_py` | Python | No | Uses gold set | Yes | No |
-| `dsl` | R | No | Uses gold set | Yes | No |
-| `sentiment-lens` | Python | LLM, local model or keywords | Draws, codes and scores it | Yes | Yes |
+| Language | Python | Python | Python | R | Python |
+| Labels text | Lexicon | Topics | No | No | LLM or keywords |
+| Gold set | No | No | Input | Input | Drawn and scored |
+| Corrects shares | No | No | Yes | Yes | Yes |
+| Records each run | No | No | No | No | Yes |
 
 `sentiment-lens` was built rather than assembled from these tools because the study needed the
 whole chain to work as one design. The same taxonomy text reaches the model, the keyword baseline
@@ -110,8 +101,8 @@ and the scorer. The gold sample's inclusion probabilities flow into every weight
 interval comes from a bootstrap that resamples videos in the corpus and the gold set together,
 because comments under one video are not independent. That joint, clustered resampling and the
 evidence checks described below are not available in `ppi_py` or `dsl`, so the package implements
-the Rogan-Gladen estimator and the basic PPI mean estimator for this design. Users who need other
-methods can pass its labelled output to QuaPy, ReadMe, `ppi_py` or `dsl`.
+the Rogan-Gladen estimator and the basic PPI mean estimator for this design. Its labelled output can
+be passed to any of these tools.
 
 # Software design
 
@@ -123,8 +114,8 @@ The main design choices are these.
 - **Judges are interchangeable specs.** A judge is named by a short spec: `keyword`, a pinned
   local `gemma` model or any `ollama:<model>`, or a cloud `anthropic:`, `openai:` or `google:`
   model. Model backends are optional extras. A missing backend disables that arm of a comparison
-  rather than breaking the run, so the full test suite runs with no API key and no network.
-  Large cloud runs can go through the Anthropic batch API, with a cost cap.
+  rather than breaking the run, so the full test suite runs with no API key and no network. Large cloud runs can use the
+  Anthropic batch API, with a cost cap.
 - **Every run is recorded.** Each labelling run writes `<output>.run.json` with the judge spec
   and model name (and, for the local Gemma arm, the model build and digest), the SHA-256 of every
   prompt, the worked examples and the number of votes. The response cache is keyed on the same
@@ -133,8 +124,8 @@ The main design choices are these.
 - **Validation is built in.** The gold sample can be stratified by story and provisional
   category, with a cap on how much of it any one video can supply. Each gold row carries its
   inclusion probability, and every score and correction weights it by the inverse
-  [@horvitz1952generalization]. Disagreements between coders are settled by majority with the rest
-  flagged for review, and agreement is reported as Cohen's or Fleiss' kappa or Krippendorff's
+  [@horvitz1952generalization]. Coder disagreements are settled by majority, with
+  the rest flagged for review; agreement is reported as Cohen's or Fleiss' kappa or Krippendorff's
   alpha [@cohen1960coefficient; @hayes2007answering]. Worked examples used in the prompt are
   excluded from scoring.
 - **Corrections refuse rather than mislead.** The lead estimator is Rogan-Gladen
@@ -154,8 +145,7 @@ The main design choices are these.
   an approved external processor. A check in continuous integration fails the build if a tracked
   file looks like comment data. Tests and examples use invented comments.
 
-The harm taxonomy and keyword list are kept in one module and one YAML file, so a change to a
-category reaches every judge and the scorer at once. <!-- TODO: if the taxonomy is made
+<!-- TODO: if the taxonomy is made
 configurable before submission (e.g. a --taxonomy file), say so here and in the statement of
 need; reviewers will ask how to reuse the package on another topic. -->
 
@@ -172,10 +162,6 @@ the comments are personal data, they are not published; the figures can be check
 two reports. <!-- TODO: add the report URLs once published, and any further users, talks or
 integrations; JOSS weighs evidence of use beyond the original project. -->
 
-The package documentation (<https://new-economics-foundation-nef.github.io/sentiment-lens/>)
-includes a quickstart that runs end to end on invented comments, with no API key and no
-network.
-
 # AI usage disclosure
 
 <!-- TODO: confirm this matches how the code was actually written before submission. -->
@@ -184,8 +170,7 @@ the code, tests and documentation, and to draft this paper. All AI-generated cod
 by the authors. It is checked by a test harness of about 1,400 checks that runs with no model and
 no network in continuous integration on every pull request. The correction methods were checked
 against their published definitions and against the worked numerical examples in the
-documentation. LLMs are also a subject of the software: the package uses them as labelling
-judges, and it exists to measure and correct their errors.
+documentation.
 
 # Acknowledgements
 
